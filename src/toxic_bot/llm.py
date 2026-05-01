@@ -15,7 +15,7 @@ class OllamaError(RuntimeError):
 
 
 class OllamaClient:
-    def __init__(self, host: str, model: str, timeout: float = 120.0) -> None:
+    def __init__(self, host: str, model: str, timeout: float = 300.0) -> None:
         self._host = host.rstrip("/")
         self._model = model
         self._client = httpx.AsyncClient(base_url=self._host, timeout=timeout)
@@ -39,8 +39,9 @@ class OllamaClient:
             "messages": messages,
             "stream": False,
             "options": {
-                "temperature": 0.95,
+                "temperature": 0.9,
                 "top_p": 0.9,
+                "num_predict": 200,
             },
         }
 
