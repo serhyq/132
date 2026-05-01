@@ -63,12 +63,9 @@ def build_router(
             await message.reply(RATE_LIMIT_REPLY)
             return
 
-        text = message.text
-        if bot_username and message.chat.type in {"group", "supergroup"}:
-            mention = f"@{bot_username}"
-            if mention in text:
-                text = text.replace(mention, "").strip()
-
+        text = message.text.strip()
+        if bot_username:
+            text = text.replace(f"@{bot_username}", "").strip()
         if not text:
             return
 
@@ -86,8 +83,13 @@ def build_router(
             await message.reply(LLM_ERROR_REPLY)
             return
 
+        try:
+            await message.reply(reply)
+        except Exception:
+            logger.exception("Failed to send LLM reply to Telegram")
+            return
+
         memory.append(message.chat.id, "user", text)
         memory.append(message.chat.id, "assistant", reply)
-        await message.reply(reply)
 
     return router
